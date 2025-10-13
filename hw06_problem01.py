@@ -41,7 +41,7 @@ W3 = -(np.array([-1,-1,0,0,0,0]))
 W4 = -(np.array([0,0,1,0,0,0]))
 W5 = -(np.array([1,0,0,0,0,0]))
 
-
+"""
 T_1 = J1_T @ W1
 print(T_1)
 T_2 = J2_T @ W2
@@ -52,7 +52,7 @@ T_4 = J4_T @ W4
 print(T_4)
 T_5 = J5_T @ W5
 print(T_5)
-
+"""
 
 """
 print()
@@ -107,14 +107,34 @@ target3 = [0.822, -0.1878, 0.533]
 target4 = [-0.336, 0.095, 0.931]
 target5 = [0.335, 0.368, 0.88]
 
-# Use Damped pseudo-inverse method to find a inverse kinematics solution for the 5 targets starting from q1_3 and q2_3
-arm = kin.SerialArm(dh2, jt=jt_types2)
-q_f, e_f, i, iter_f = arm.ik_position(target1, q1_3, method='pinv', debug=True, max_iter=20, K=np.array([0.1]))
+K = 0.1*np.eye(3)
 
-print(q_f, e_f, i, iter_f)
+# Use Damped pseudo-inverse method to find a inverse kinematics solution for the 5 targets starting from q1_3 and q2_3
+#arm = kin.SerialArm(dh2, jt=jt_types2)
+#q_f, e_f, i, iter_f = arm.ik_position(target1, q1_3, method='pinv', debug=True, max_iter=20, K=np.array([0.1]))
+
+#arm = kin.SerialArm(dh2, jt=jt_types2)
+#q_f, e_f, i, iter_f = arm.ik_position(target2, q2_3, method='pinv', debug=True, max_iter=20, K=K)
+
+#print(q_f, e_f, i, iter_f)
+#print("For the Pseudo-inverse method:")
+#print(f"q final: {q_f}")
+#print(f"error final: {e_f}")
+#print(f"iterations: {i}")
+#print(f"iterations left: {iter_f}")
 
 # Use the Jacobian transpose method to find an inverse kinematics solution for the 5 targets starting from q1_3 and q2_3
-#arm3_2_1 = kin.ik_position(target1, q1_3, method='J_T', debug=True, max_iter=20)
-#print(arm3_2_1)
+#arm = kin.SerialArm(dh2, jt=jt_types2)
+#K = 0.1*np.eye(3)
+#q_f, e_f, i, iter_f = arm.ik_position(target1, q1_3, method='J_T', debug=True, max_iter=20, K=K)
+
+arm = kin.SerialArm(dh2, jt=jt_types2)
+q_f, e_f, i, iter_f = arm.ik_position(target2, q2_3, method='J_T', debug=True, max_iter=100, K=K)
+
+print("For the Jacobian Transpose method:")
+print(f"q final: {q_f}")
+print(f"error final: {e_f}")
+print(f"iterations: {i}")
+print(f"iterations left: {iter_f}")
 
 # Compare the solutions between the IK algorithms and the configuration that gave you the original position.

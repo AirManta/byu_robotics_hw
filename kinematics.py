@@ -369,7 +369,7 @@ class SerialArm:
             kd = 0.001
             J = self.jacob(q)[0:3,:]
             if method == 'J_T':
-                q_dot = J.T @ K @ e
+                q_dot = J.T @ K @ e 
             elif method == 'pinv':
                 q_dot = J.T @ np.linalg.inv(J @ J.T + kd**2 * np.eye(3)) @ e
             return q_dot
@@ -378,6 +378,10 @@ class SerialArm:
 
         iters = 0
         error = get_error(q)
+        from visualization import VizScene
+        viz = VizScene()
+        viz.add_arm(self)
+        viz.add_marker(target)
         while np.linalg.norm(error) > tol and iters < max_iter:
 
         # In this while loop you will update q for each iteration, and update, then
@@ -391,15 +395,15 @@ class SerialArm:
             error = get_error(q)
             print(f"Error is: {error}")
             iters += 1
+            
             if debug:
-                viz = VizScene()
-                viz.add_arm(self)
-                viz.add_marker(target)
+                                
                 viz.update(qs=[q], poss=[target])
                 if debug_step:
-                    viz.hold()
+                    viz.hold(2)
                 else:
                     viz.update()
+        viz.hold()
 
         # when "while" loop is done, return the relevant info.
         return q, error, iters, iters < max_iter
