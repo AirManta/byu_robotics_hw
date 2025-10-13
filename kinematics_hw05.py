@@ -31,10 +31,11 @@
         for i in range(index):
             # check if joint is revolute
             if self.jt[i] == 'r':
-
+                # if so, fill in the column of the Jacobian for a revolute joint
+                
 
             # if not assume joint is prismatic
-            else:
+            else: 
 
 
         return J

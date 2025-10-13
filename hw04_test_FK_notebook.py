@@ -61,3 +61,49 @@ print("R for quaternion2R was:")
 print(R)
 
 # %%
+
+
+# %% Problem 2 
+# part a
+T = np.eye(4)
+T1 = np.eye(4)
+
+R = tr.roty(np.pi/2.0) @ tr.rotz(np.pi/4.0)
+T1[:3,:3] = R
+print(R)
+T0 = np.eye(4)
+
+print()
+R2axis_1 = tr.R2axis(R)
+print(R2axis_1)
+# part b
+print()
+print(tr.R2quat(R))
+
+
+angle, x, y, z = R2axis_1
+axis_vector = np.array([x,y,z])
+scale = 2.0
+p1 = -scale*axis_vector
+p2 = scale*axis_vector
+
+T_p1 = np.eye(4)
+T_p1[:3,3] = p1
+T_p2 = np.eye(4)
+T_p2[:3,3] = p2
+
+from visualization import VizScene
+viz = VizScene()
+viz.add_frame(T, label='frame0', axes_label='0')
+viz.add_frame(T1, label='frame1', axes_label='1')
+viz.add_frame(T_p1, label='axis-')
+viz.add_frame(T_p2, label='axis+')
+viz.hold()
+
+# %%
+
+
+# %% Problem 3
+
+
+
