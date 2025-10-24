@@ -52,7 +52,7 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
       if isinstance(q_init, np.ndarray):
             q = q_init
       elif q_init == None:
-            q = np.array([0.0]*self.n)
+            q = np.array([0.0]*kin.arm.n)
       elif isinstance(q_init, list):
             q = np.array(q_init)
       else:
@@ -64,12 +64,12 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
       obst_location_distance = np.linalg.norm(obst_location)
 
       def get_error_goal(q_init):
-             cur_position = self.fk(q, index=self.n, base=True, tip=True)[0:3, 3]
+             cur_position = kin.arm.fk(q, index=kin.arm.n, base=True, tip=True)[0:3, 3]
              e_goal = goal - cur_position
              return e_goal
       
       def get_error_obst_location(q_init):
-             cur_position = self.fk(q, index=self.n, base=True, tip=True)[0:3, 3]
+             cur_position = kin.arm.fk(q, index=kin.arm.n, base=True, tip=True)[0:3, 3]
              e_obst = obst_location - cur_position
              return e_obst
 
@@ -79,14 +79,28 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
 
       iters = 0
       max_iter = 100
+      method = 'pinv'
+
+      def get_q_dot(q,e):
+            kd = 0.001
+            J = kin.arm.jacob(q)[0:3,:]
+            if method == 'J_T':
+                q_dot = J.T @ K @ e 
+            elif method == 'pinv':
+                q_dot = J.T @ np.linalg.inv(J @ J.T + kd**2 * np.eye(3)) @ e
+            return q_dot
 
       q_s = []
 
       while  np.linalg.norm(e_goal) > tol and iters < max_iter:# set your stopping criteria here
       #     TODO fill this out with your path planning method
-           q =  
+            iters += 1
 
-           q_s.append(q)
+            q =  q + get_q_dot(q,e_goal)
+            e_goal = get_error_goal(q)
+            print(f"Error is: {e_goal}")
+
+            q_s.append(q)
 
       return q_s
 
