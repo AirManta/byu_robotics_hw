@@ -11,6 +11,7 @@ import kinematics as kin  #this is your kinematics file that you've been develop
 from visualization import VizScene #this is the visualization file you've been using for homework
 import time
 import numpy as np
+from kinematics import SerialArm
 
 
 # Define your kinematics and an "arm" variable here using DH parameters so they
@@ -23,6 +24,7 @@ dh = [[np.pi/2.0, 4.0, 0, 0],
       [0, 4.0, 0, np.pi/2.0],
       [5*np.pi/6.0, 0, 4.0, 0]]
 arm = kin.SerialArm(dh)
+SA_instance = SerialArm(dh)
 
 
 # let's also plot robot to make sure it matches what we think it should
@@ -63,13 +65,13 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
 
       obst_location_distance = np.linalg.norm(obst_location)
 
-      def get_error_goal(q_init):
-             cur_position = kin.SerialArm.fk(q, index=kin.SerialArm.n, base=True, tip=True)[0:3, 3]
+      def get_error_goal(q):
+             cur_position = SA_instance.fk(q)[0:3, 3]
              e_goal = goal - cur_position
              return e_goal
       
       def get_error_obst_location(q_init):
-             cur_position = kin.SerialArm.fk(q, index=kin.arm.n, base=True, tip=True)[0:3, 3]
+             cur_position = SA_instance.fk(q)[0:3, 3]
              e_obst = obst_location - cur_position
              return e_obst
 
@@ -84,7 +86,7 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
 
       def get_q_dot(q,e):
             kd = 0.001
-            J = kin.SerialArm.jacob(q)[0:3,:]
+            J = SA_instance.jacob(q)[0:3,:]
             if method == 'J_T':
                 q_dot = J.T @ K @ e 
             elif method == 'pinv':
