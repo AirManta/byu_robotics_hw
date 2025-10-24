@@ -80,7 +80,7 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
       tol = float=1e-4
 
       iters = 0
-      max_iter = 100
+      max_iter = 1000
       method = 'pinv' 
       K = 0.1*np.eye(3)
 
@@ -108,15 +108,31 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
 
             q =  q + get_q_dot(q,e_goal)
             e_goal = get_error_goal(q)
-            print(f"Error is: {e_goal}")
+            print(f"Error to goal is: {e_goal}")
+
+            q_wrong_way = q + get_q_dot(q,e_obst)
+            e_obst = get_error_obst_location(q)
+            print(f"Error to obstacle is: {e_obst}")
+
+            """
+            if e_goal < e_obst:
+                  q = q 
+
+            elif e_obst < e_goal:
+                  q = -q_wrong_way
+            """
+            #print(f"{q}")
 
             if debug:
                                 
                 viz.update(qs=[q], poss=[goal])
+                viz.add_obstacle(obst_position, rad=obst_rad)
+
                 if debug_step:
                     viz.hold(2)
                 else:
                     viz.update()
+            
 
             q_s.append(q)
 
@@ -155,6 +171,6 @@ if __name__ == "__main__":
             viz.update(qs=[q])
 
             # if your step in q is very small, you can shrink this time, or remove it completely to speed up your animation
-            time.sleep(0.05)
+            time.sleep(0.005)
 
 # %%
