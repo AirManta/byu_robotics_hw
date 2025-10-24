@@ -92,6 +92,13 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
             elif method == 'pinv':
                 q_dot = J.T @ np.linalg.inv(J @ J.T + kd**2 * np.eye(3)) @ e
             return q_dot
+      
+      debug = True
+      debug_step = False
+      from visualization import VizScene
+      viz = VizScene()
+      viz.add_arm(arm)
+      viz.add_marker(goal)
 
       q_s = []
 
@@ -103,8 +110,17 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
             e_goal = get_error_goal(q)
             print(f"Error is: {e_goal}")
 
+            if debug:
+                                
+                viz.update(qs=[q], poss=[goal])
+                if debug_step:
+                    viz.hold(2)
+                else:
+                    viz.update()
+
             q_s.append(q)
 
+      viz.hold()
       return q_s
 
 if __name__ == "__main__":
