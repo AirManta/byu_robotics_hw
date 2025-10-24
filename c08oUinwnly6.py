@@ -35,6 +35,8 @@ viz_check.add_arm(arm, joint_colors=[np.array([0.95, 0.13, 0.13, 1])]*arm.n)
 viz_check.update(qs = [[0, 0, 0, 0, 0, 0]])
 viz_check.hold()
 
+"""
+This was for testing purposes, and ultimately wasn't used.
 q_a = [np.pi/2.0, 0]
 q_b = [0, -np.pi/2.0]
 q_c = [np.pi/3.0, 0]
@@ -42,6 +44,7 @@ q_d = [np.pi/2.0, np.pi/2.0]
 q_e = [0, np.pi/2.0]
 q_f = [5*np.pi/6.0,0]
 q_init = [q_a, q_b, q_c, q_d, q_e, q_f]
+"""
 
 def compute_robot_path(q_init, goal, obst_location, obst_radius):
       # this can be similar to your IK solution for HW 6, but will require modifications
@@ -93,7 +96,7 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
                 q_dot = J.T @ np.linalg.inv(J @ J.T + kd**2 * np.eye(3)) @ e
             return q_dot
       
-      debug = True
+      debug = False # Set this to True if debugging the code or while loop
       debug_step = False
       from visualization import VizScene
       viz = VizScene()
@@ -114,6 +117,13 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
             e_obst = get_error_obst_location(q)
             print(f"Error to obstacle is: {e_obst}")
 
+            # Here is where I got stuck trying to implement the RRT planning method. 
+            # Here's what I landed on for my pseudo-code, but I couldn't find a way to implement it.
+            # generate random angles for q 
+            # compare those to the error to the goal and the distance/error to the obstacle 
+            # if the angles are not closer to the obstacle and are closer to the goal, append to q_s[]
+            # and if the angles are within the limits of our tolerance (tol) then end the while loop
+
             """
             if e_goal < e_obst:
                   q = q 
@@ -121,7 +131,11 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
             elif e_obst < e_goal:
                   q = -q_wrong_way
             """
-            #print(f"{q}")
+
+          #  if q != q_wrong_way:
+           #       q_s.append(q)
+            
+            #print(f"{q}") # For debugging purposes 
 
             if debug:
                                 
@@ -136,7 +150,7 @@ def compute_robot_path(q_init, goal, obst_location, obst_radius):
 
             q_s.append(q)
 
-      viz.hold()
+      # viz.hold() # This was to be used if debug was set to True
       return q_s
 
 if __name__ == "__main__":
