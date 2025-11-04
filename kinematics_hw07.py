@@ -1,7 +1,7 @@
 # Copy this import into kinematics.py:
 from utility import skew
 
-    ## copy this function into the main SerialArm class and complete the TODO below
+    ## HW07_prb4_copy this function into the main SerialArm class and complete the TODO below
     def Z_shift(self, R: NDArray=np.eye(3), p: NDArray=np.zeros(3,), p_frame: str='i'):
         """
         Z = Z_shift(R, p, p_frame)

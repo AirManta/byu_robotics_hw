@@ -14,6 +14,8 @@ Marc Killpack, Sept 21, 2022 and Sept 21, 2023
 import numpy as np
 from numpy.typing import NDArray
 from typing import Callable, Iterable
+from utility import skew
+
 
 
 # this is a convenience function that makes it easy to define a function that calculates
@@ -407,6 +409,43 @@ class SerialArm:
 
         # when "while" loop is done, return the relevant info.
         return q, error, iters, iters < max_iter
+    
+    ## HW07_prb4_copy this function into the main SerialArm class and complete the TODO below
+    def Z_shift(self, R: NDArray=np.eye(3), p: NDArray=np.zeros(3,), p_frame: str='i'):
+        """
+        Z = Z_shift(R, p, p_frame)
+
+        Generates a shifting operator (rotates and translates) to move twists and
+        Jacobians from one point to a new point defined by the relative transform
+        R and the translation p.
+
+        :param NDArray R: 3x3 array that expresses frame "i" in frame "j" (e.g. R^j_i).
+        :param NDArray p: (3,) array (or iterable), the translation from the initial
+            Jacobian point to the final point, expressed in the frame as described
+            by the next variable.
+        :param str p_frame: is either 'i', or 'j'. Allows us to define if "p" is
+            expressed in frame "i" or "j", and where the skew symmetrics matrix
+            should show up.
+        :return Z: 6x6 numpy array, can be used to shift a Jacobian, or a twist.
+        """
+
+        # generate our skew matrix
+        S = skew(p)
+
+        if p_frame == 'i':
+            I = np.eye(3)
+            Z = np.block([[R @ I, R @ -S],
+                          [0, R @ I]])
+            
+        elif p_frame == 'j':
+            I = np.eye(3)
+            Z = np.block([[I @ R, -S @ R],
+                          [0, I @ R]])
+        else:
+            raise ValueError("p_frame must be either 'i' or 'j'")
+
+        return Z
+
 
 
 
