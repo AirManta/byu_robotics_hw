@@ -29,14 +29,21 @@ arm = kin.SerialArm(dh=dh_parameters, jt = jt)
 # Calculate the Jacobian in the base frame 
 J = arm.jacob(q=q)
 
+# transform of frame n in base
+Tn_in_0 = arm.fk(q)             
+Rn = Tn_in_0[0:3, 0:3]
+pn = Tn_in_0[0:3, 3]
 
-R = np.zeros((3,3))
-p = np.array([0,0,0])
+# tool expressed in frame n (from T_tool_6)
+R_tool_in_n = T_tool_6[0:3, 0:3]
+p_tool_in_n = T_tool_6[0:3, 3]
 
-R[0:3,0:3] = T_tool_6[0:3,0:3]
-p[0:3,3] = T_tool_6[0:3,3]
+# rotation of tool in base and vector from end-effector origin to tool origin in base
+R_tool_in_0 = Rn @ R_tool_in_n
+p_shift = Rn @ p_tool_in_n    # vector from frame-n origin to tool origin, expressed in base
 
-Z = arm.Z_shift(R=R.T, p=p, q=q, p_frame= 'i')
+# build Z and get Jacobian at tool origin expressed in tool frame
+Z = arm.Z_shift(R=R_tool_in_0.T, p=p_shift, p_frame='i')
+J_tool = Z @ J
 
-J_new = Z @ J
-print(J_new)
+print(J_tool.round(3))

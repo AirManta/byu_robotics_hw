@@ -431,16 +431,17 @@ class SerialArm:
 
         # generate our skew matrix
         S = skew(p)
+        Zeroes = np.zeros((3,3))
 
         if p_frame == 'i':
             I = np.eye(3)
             Z = np.block([[R @ I, R @ -S],
-                          [0, R @ I]])
+                          [Zeroes, R @ I]])
             
         elif p_frame == 'j':
             I = np.eye(3)
             Z = np.block([[I @ R, -S @ R],
-                          [0, I @ R]])
+                          [Zeroes, I @ R]])
         else:
             raise ValueError("p_frame must be either 'i' or 'j'")
 
