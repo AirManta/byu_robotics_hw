@@ -6,7 +6,7 @@
 # # Homework 9
 
 # %%
-import dynamics as dyn
+import dynamics_key_hw08 as dyn
 from visualization import VizScene
 from scipy.integrate import solve_ivp
 from scipy.io import loadmat
@@ -66,15 +66,29 @@ data = loadmat('desired_accel.mat')
 t = data['t'].squeeze() # remove singleton dimensions
 q = data['q'] # probably want to figure out shape of this, relates to axis of np.gradient
 
+# Error check for t 
+#print("Type of t:", type(t))
+#print("Shape of t:", getattr(t, "shape", "no shape"))
+
 # TODO you will need to take the derivative of q to get qd and qdd,
 # you can use np.gradient with q and the time vector "t" but you will need
 # to specify the axis (0 or 1) that you are taking the gradient along,
 # e.g. np.gradient(q, t, axis=)
-qd =
-qdd =
+qd = np.gradient(q, t, axis=0)
+qdd =np.gradient(qd, t, axis=0)
 
 # TODO - calc torques for every time step given q, qd, qdd
-torque =
+torque = []
+for i in range(len(t)):
+    tau, _ = arm.rne(q[i,:], qd[i,:], qdd[i,:], g=np.array([0, -9.81, 0]))
+    torque.append(tau)
+
+torque = np.array(torque)
+print("Calculated torque shape:", torque.shape)
+
+# Check for error in torque 
+print("Type of torque:", type(torque))
+print("Shape of torque:", getattr(torque, "shape", "no shape"))
 
 # If you have a vector of all torques called "torque",
 # you can use the following code to plot:
@@ -101,11 +115,13 @@ def robot_grav(t, x):
 
     # TODO - define your EOM function here (that returns x_dot)
 
+
     return x_dot
 
 # TODO - perform numerical integration here using "solve_ivp".
 # When finished, you can use the plotting code below to help you.
-
+x = [q, qd]  # initial state vector
+sol = solve_ivp(robot_grav(t,x),t,)
 
 ## NOTE: In all of the plotting code below, I assume x = [qd, q]. If you used
 ## x = [q, qd], you will need to change the indexing in the plotting code below.
