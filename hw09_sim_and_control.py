@@ -174,10 +174,48 @@ viz.close_viz()
 def eom(t, x, u, qdd_des, qd_des, q_des):
     x_dot = np.zeros(2*arm.n)
 
+    q  = x[0:arm.n]
+    qd = x[arm.n:2*arm.n] 
     # TODO - calculate torque from a controller function (as in demo for one DoF)
     #      - then calculate qdd from that applied torque and other torques (C and G)
 
+    # calculate C and G
+    tau_cg, _ = arm.rne(q, qd, np.zeros(arm.n), g=np.array([0, -9.81, 0]))
+
+    
+    # calculate qdd 
+    tau_control = u(t, q, qd, q_des(t), qd_des(t), qdd_des(t))
+    I = np.array([link_inertias[i][2,2] for i in range(arm.n)])  # extract Izz for each link
+    qdd = (tau_control - tau_cg) / I
+
+    print("qdd shape:", np.shape(qdd))
+
+    # populate x_dot
+    x_dot[0:arm.n] = qd
+    x_dot[arm.n:] = qdd
+
+
     return x_dot
+
+# define controller function below
+
+def pd_g_control(t, q, qd, q_des, qd_des, qdd_des):
+    Kp = np.array([10, 10, 10])  # proportional gains
+    Kd = np.array([2, 2, 2])     # derivative gains
+
+    # Ensure that all inputs are numpy arrays
+    q = np.array(q).flatten()
+    qd = np.array(qd).flatten()
+    q_des = np.array(q_des).flatten()
+    qd_des = np.array(qd_des).flatten()
+    qdd_des = np.array(qdd_des).flatten()
+
+    # PD control law
+    tau = Kp * (q_des - q) + Kd * (qd_des - qd)
+    # Optionally add feedforward desired acceleration
+    tau += np.array(qdd_des)
+    print("Control torque shape:", np.shape(tau))
+    return tau
 
 
 # you can define any q_des, qd_des, and qdd_des you want, but feel free to use this
@@ -203,9 +241,13 @@ qdd_des = sp.lambdify(t, qdd_des_sp, modules='numpy')
 # TODO define three different control functions and numerically integrate for each one.
 # If "sol" is output from simulation, plotting can look something like this:
 
-num_sec =
+y0=np.hstack((q_des(0).flatten(), qd_des(0).flatten()))
+print("y0 shape:", np.shape(y0))
+
+num_sec = 10
 time = np.linspace(0, num_sec, num=100*num_sec)
-sol =
+sol = solve_ivp(lambda t, x: eom(t, x, pd_g_control, qdd_des, qd_des, q_des),
+                (time[0], time[-1]), y0, t_eval=time)
 
 pl.figure()
 title = "PD + G control"
