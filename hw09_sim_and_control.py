@@ -114,14 +114,30 @@ def robot_grav(t, x):
     x_dot = np.zeros(2*arm.n)
 
     # TODO - define your EOM function here (that returns x_dot)
+    q  = x[0:arm.n]
+    qd = x[arm.n:2*arm.n]    # extract qd from state vector   
+    # calculate C and G
+    tau_cg, _ = arm.rne(q, qd, np.zeros(arm.n), g=np.array([0, -9.81, 0]))
 
+    # calculate inertia matrix
+    I = np.array([link_inertias[i][2,2] for i in range(arm.n)])  # extract Izz for each link
 
-    return x_dot
+    # calculate qdd
+    qdd = tau_cg / I
+
+    # populate x_dot
+    x_dot[0:arm.n] = qd
+    x_dot[arm.n:] = qdd
+
+    return x_dot 
 
 # TODO - perform numerical integration here using "solve_ivp".
 # When finished, you can use the plotting code below to help you.
-x = [q, qd]  # initial state vector
-sol = solve_ivp(robot_grav(t,x),t,)
+q0 = q[0]
+qd0 = qd[0]
+x0 = np.hstack((q0, qd0))  
+t_span = (t[0], t[-1])
+sol = solve_ivp(robot_grav, t_span, x0, t_eval=t)
 
 ## NOTE: In all of the plotting code below, I assume x = [qd, q]. If you used
 ## x = [q, qd], you will need to change the indexing in the plotting code below.
