@@ -281,4 +281,6 @@ r_coms = [np.array([np.random.uniform(low = -0.1*(1+percent_err), high = -0.1*(1
           np.array([np.random.uniform(low = -0.1*(1+percent_err), high = -0.1*(1-percent_err)), 0, 0]),
           np.array([np.random.uniform(low = -0.1*(1+percent_err), high = -0.1*(1-percent_err)), 0, 0])]
 
+
+
 # %%
