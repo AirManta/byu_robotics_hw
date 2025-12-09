@@ -71,3 +71,5 @@ sp.pprint(M_EL)
 C_EL = arm.C(q, qd) @ qd_vec
 print("Coriolis vector from E-L is:")
 print(C_EL)
+
+# %%

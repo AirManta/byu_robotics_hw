@@ -66,15 +66,47 @@ class SerialArmDyn(kin.SerialArm):
 
         M_EL = sp.zeros(self.n, self.n)
         # TODO - use one for loop to implement symbolic code for M(q)
+        for i in range(self.n):
+            # Linear velocity Jacobian (top 3 rows)
+            J_v = jacob_com[i][0:3, :]
+            # Angular velocity Jacobian (bottom 3 rows)
+            J_w = jacob_com[i][3:6, :]
+            
+            # Translational contribution to mass matrix
+            M_trans = self.masses[i] * (J_v.T @ J_v)
+            
+            # Rotational contribution to mass matrix
+            M_rot = J_w.T @ self.Is[i] @ J_w
+            
+            # Add both contributions
+            M_EL += M_trans + M_rot
 
         C_EL = sp.zeros(self.n, self.n)
         # TODO - use three nested for loops to implement symbolic code for C(q, qd)
+        for k in range(self.n):
+            for j in range(self.n):
+                for i in range(self.n):
+                    # Christoffel-like term c_ijk
+                    c_ijk = sp.Rational(1, 2) * (
+                        sp.diff(M_EL[i, j], q[k])
+                        + sp.diff(M_EL[i, k], q[j])
+                        - sp.diff(M_EL[j, k], q[i])
+                    )
+                    C_EL[i, j] += c_ijk * qd[k]
 
         P = sp.Matrix([0])
         # TODO - use one for loop to calculate P
+        for i in range(self.n):
+            T_i_in_base = T_jts[i]
+            r_com_in_base_frame = T_i_in_base[0:3,0:3] @ self.coms[i] + T_i_in_base[0:3,3]
 
-        G_EL = sp.zeros(arm.n,1)
+            # Potential energy to later use in gravity calculations
+            P = self.masses[i] * self.grav.T @ r_com_in_base_frame
+
+        G_EL = sp.zeros(self.n,1)
         # TODO - use one for loop to calculate symbolic code for G(q)
+        for i in range(self.n):
+            G_EL[i] = sp.diff(sum(P), q[i])
 
         self.M = sp.lambdify([q], M_EL, 'numpy')
         self.C = sp.lambdify([q, qd], C_EL, 'numpy')
